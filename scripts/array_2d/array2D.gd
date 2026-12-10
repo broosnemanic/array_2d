@@ -1,5 +1,9 @@
 class_name Array2D
 
+## 2D array based on an internal linear list - items are retrieved from that list algorithmically ##
+## Rather than storing items in a collection of rows or columns ##
+
+
 var _internal: Array					# Linear list of all items for internal use
 var size: Vector2i						# [column count, row count]
 var type								# For handling default values; if this script is altered to use a typed array, give this variable that type
@@ -46,8 +50,8 @@ func construct_from_columns(a_column_set: Array[Array]):
 		replace_column(i_column_index, t_column)
 
 
-# Rebuild self using items from a_linear and resizing to a_size
-# Note if linear.size() does not match a_size items will be truncated or nulls added
+# Rebuild self using items from `a_linear` and resizing to a_size
+# Note if `a_linear.size()` does not match `a_size`, items will be truncated or nulls added
 func construct_from_linear(a_linear: Array, a_size: Vector2i):
 	var t_linear = a_linear.duplicate()
 	t_linear.resize(a_size.x * a_size.y)
