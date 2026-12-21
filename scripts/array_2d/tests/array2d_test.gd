@@ -27,6 +27,7 @@ func _ready() -> void:
 	print_inputs()
 	test_construct_from_rows()
 	test_construct_from_columns()
+	test_construct_linear()
 	test_rows()
 	test_columns()
 	test_at()
@@ -62,28 +63,31 @@ func get_test_array2d_00() -> Array2D:
 
 
 func get_test_array2d_01() -> Array2D:
-	test_array2d_01 = Array2D.new(Vector2i(1, 1))
-	test_array2d_01.construct_from_linear(test_linear01, Vector2i(3, 5))
+	test_array2d_01 = Array2D.construct_from_linear(test_linear01, Vector2i(3, 5))
 	return test_array2d_01
 
 
 func get_test_array2d_02() -> Array2D:
-	test_array2d_02 = Array2D.new(Vector2i(1, 1))
-	test_array2d_02.construct_from_linear(test_linear02, Vector2i(3, 4))
+	test_array2d_02 = Array2D.construct_from_linear(test_linear02, Vector2i(3, 4))
 	return test_array2d_02
 
 
 func test_construct_from_rows():
 	print_rich("[color=yellow][b]test_construct_from_rows[/b][/color]\n")
-	var t_array: Array2D = get_test_array2d_00()
-	t_array.construct_from_rows([test_row_00, test_row_01, test_row_02, test_row_03, ])
+	var t_array: Array2D = Array2D.construct_from_rows([test_row_00, test_row_01, test_row_02, test_row_03, ])
 	t_array.out()
 	print_rich("\n________________")
 
 func test_construct_from_columns():
 	print_rich("[color=yellow][b]test_construct_from_columns[/b][/color]\n")
-	var t_array: Array2D = get_test_array2d_00()
-	t_array.construct_from_columns([test_row_00, test_row_01, test_row_02, test_row_03, ])
+	var t_array: Array2D = Array2D.construct_from_columns([test_row_00, test_row_01, test_row_02, test_row_03, ])
+	t_array.out()
+	print_rich("\n________________")
+
+
+func test_construct_linear():
+	print_rich("[color=yellow][b]test_construct_linear[/b][/color]\n")
+	var t_array: Array2D = Array2D.construct_from_linear(test_linear01, Vector2i(3, 4))
 	t_array.out()
 	print_rich("\n________________")
 

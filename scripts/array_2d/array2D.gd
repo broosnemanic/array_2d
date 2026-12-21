@@ -10,64 +10,64 @@ var type								# For handling default values; if this script is altered to use 
 
 
 #region Initialization
-# Constructs empty with size a_size
+## Constructs empty with size a_size
 func _init(a_size: Vector2i) -> void:
 	size = a_size
 	_internal = []
 	_internal.resize(size.x * size.y)
 
 
-# Rebuild self from a set of rows (arrays)
-func construct_from_rows(a_row_set: Array[Array]):
+## Build from a set of rows (arrays)
+static func construct_from_rows(a_row_set: Array[Array]) -> Array2D:
 	var t_width: int = 0
 	var t_height : int = a_row_set.size()
 	for i_row: Array in a_row_set:
 		if not i_row is Array: 
 			return
 		t_width = maxi(t_width, i_row.size())
-	size = Vector2i(t_width, t_height)
-	_internal = []
-	_internal.resize(size.x * size.y)
+	var t_array2d: Array2D = Array2D.new(Vector2i(t_width, t_height))
 	for i_row_index: int in range(a_row_set.size()):
 		# This assignment is an aftifact from the typed versions
 		var t_row: Array = a_row_set[i_row_index]
-		replace_row(i_row_index, t_row)
+		t_array2d.replace_row(i_row_index, t_row)
+	return t_array2d
 
 
-# Rebuild self from a set of columns (arrays)
-func construct_from_columns(a_column_set: Array[Array]):
+## Build from a set of columns (arrays)
+static func construct_from_columns(a_column_set: Array[Array]) -> Array2D:
 	var t_width: int = a_column_set.size()
 	var t_height : int = 0
 	for i_column: Array in a_column_set:
 		if not i_column is Array: 
 			return
 		t_height = maxi(t_height, i_column.size())
-	size = Vector2i(t_width, t_height)
-	_internal = []
-	_internal.resize(size.x * size.y)
+	var t_array2d: Array2D = Array2D.new(Vector2i(t_width, t_height))
 	for i_column_index: int in range(a_column_set.size()):
 		# This assignment is an aftifact from the typed versions
 		var t_column: Array = a_column_set[i_column_index]
-		replace_column(i_column_index, t_column)
+		t_array2d.replace_column(i_column_index, t_column)
+	return t_array2d
 
 
-# Rebuild self using items from `a_linear` and resizing to a_size
-# Note if `a_linear.size()` does not match `a_size`, items will be truncated or nulls added
-func construct_from_linear(a_linear: Array, a_size: Vector2i):
+## Build using items from `a_linear` and resizing to `a_size`
+## Note if `a_linear.size()` does not match `a_size`, items will be truncated or nulls added
+static func construct_from_linear(a_linear: Array, a_size: Vector2i) -> Array2D:
 	var t_linear = a_linear.duplicate()
 	t_linear.resize(a_size.x * a_size.y)
-	_internal = t_linear
-	size = a_size
+	var t_array2d: Array2D = Array2D.new(a_size)
+	t_array2d._internal = t_linear
+	t_array2d.size = a_size
+	return t_array2d
 
 #endregion Initialization
 
 #region Access
-# Linear list of all items for external use
+## Linear list of all items for external use
 func linear() -> Array:
-	return _internal
+	return _internal.duplicate()
 
 
-# Array of all items organized into row array
+## Array of all items organized into row array
 func rows() -> Array[Array]:
 	var t_rows: Array[Array] = []
 	for i_row_index: int in size.y:
@@ -75,12 +75,12 @@ func rows() -> Array[Array]:
 	return t_rows
 
 
-# Array constructed of all items in a given row
+## Array constructed of all items in a given row
 func row(a_row_index: int) -> Array:
 	return slice(Vector2i(0, a_row_index), Vector2i(1, 0))
 
 
-# Array of all items organized into column arrays
+## Array of all items organized into column arrays
 func columns() -> Array[Array]:
 	var t_columns: Array[Array] = []
 	for i_column_index: int in size.x:
@@ -88,13 +88,13 @@ func columns() -> Array[Array]:
 	return t_columns
 
 
-# Array constructed of all items in a given column
+## Array constructed of all items in a given column
 func column(a_column_index: int) -> Array:
 	return slice(Vector2i(a_column_index, 0), Vector2i(0, 1))
 
 
-# Return a Vector2i of form [-1 to 1, -1 to 1]
-# Used in `func slice()`
+## Return a Vector2i of form [-1 to 1, -1 to 1] 
+## Used in `func slice()`
 func _normalized_vector(a_vector: Vector2i) -> Vector2i:
 	var t_sign: int = 1 if a_vector.x >= 0 else -1
 	var t_x: int = mini(absi(a_vector.x), 1)
@@ -105,7 +105,7 @@ func _normalized_vector(a_vector: Vector2i) -> Vector2i:
 	return Vector2i(t_x, t_y)
 
 
-# Returns a slice starting at a_origin in a_direction until out of bounds
+## Returns a slice starting at a_origin in a_direction until out of bounds
 func slice(a_origin: Vector2i, a_direction: Vector2i) -> Array:
 	if not is_valid_coord(a_origin): return []
 	var t_direction = _normalized_vector(a_direction)
@@ -120,12 +120,12 @@ func slice(a_origin: Vector2i, a_direction: Vector2i) -> Array:
 	return t_slice
 
 
-# Item at given coordinates
+## Item at given coordinates
 func at(a_coord: Vector2i) -> Variant:
 	return at_coord(a_coord.x, a_coord.y)
 
 
-# Item at given column and row
+## Item at given column and row
 func at_coord(a_column: int, a_row: int) -> Variant:
 	if not is_valid_column_index(a_column) or not is_valid_row_index(a_row):
 		return default_value()
@@ -151,7 +151,7 @@ func is_valid_row_index(a_index: int) -> bool:
 #endregion Validation
 
 #region Editing
-# This one is easy as an appended row is just added on to the end of _internal
+## This one is easy as an appended row is just added on to the end of `_internal`
 func append_row(a_row: Array):
 	# We are going to resize the added array to be sure we have the correct number
 	# of items and do not want to alter the passed in array
@@ -163,6 +163,7 @@ func append_row(a_row: Array):
 		_internal.append(i_item)
 
 
+## Append `a_column` to end of `this`
 func append_column(a_column: Array):
 	# We are going to resize the added array to be sure we have the correct number
 	# of items and do not want to alter the passed in array
@@ -177,17 +178,17 @@ func append_column(a_column: Array):
 	size = Vector2i(size.x + 1, size.y)
 
 
-# Maybe this would be useful?
+## Maybe this would be useful?
 func linear_index_to_coords(a_index: int) -> Vector2i:
 	return Vector2i(a_index % size.x, a_index / size.x)
 
 
-# Replaces item at a_coord with a_item
+## Replaces item at a_coord with `a_item`
 func put(a_item: Variant, a_coord: Vector2i):
 	put_at_coord(a_item, a_coord.x, a_coord.y)
 
 
-# Replaces item at [a_column, a_row] with a_item
+## Replaces item at [a_column, a_row] with `a_item`
 func put_at_coord(a_item: Variant, a_column: int, a_row: int):
 	_internal[a_column + a_row * size.x] = a_item
 
@@ -216,14 +217,14 @@ func replace_column(a_column_index: int, a_new_column: Array):
 #endregion Editing
 
 #region String Representation
-# String representation of self
+## String representation of self
 func out():
 	var t_rows: Array[Array] = rows()
 	for i_row: Array in t_rows:
 		print_row(i_row)
 
 
-# String representation of a_row
+## String representation of a_row
 func print_row(a_row: Array):
 	var t_text: String = ""
 	for i_item: Variant in a_row:
@@ -231,7 +232,7 @@ func print_row(a_row: Array):
 	print(t_text)
 
 
-# For typed arrays e.g. Array[String] we use the hint variable type
+## For typed arrays e.g. Array[String] we use the hint variable type
 func default_value():
 	var t_name: String = type_string(typeof(type))
 	if t_name == type_string(typeof("")): return ""
@@ -241,14 +242,14 @@ func default_value():
 	return null
 
 
-# Print `this` setting all item widths to `a_width'
+## Print `this` setting all item widths to `a_width'
 func out_at_width(a_width: int):
 	var t_rows: Array[Array] = rows()
 	for i_row: Array in t_rows:
 		print(row_out_at_width(i_row, a_width))
 
 
-# Print `a_row` setting all item widths to `a_width`
+## Print `a_row` setting all item widths to `a_width`
 func row_out_at_width(a_row: Array, a_width: int) -> String:
 	var t_string: String = ""
 	var t_spacer: String = ", "
