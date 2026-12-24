@@ -42,28 +42,24 @@ func get_test_array2d_00() -> Array2DString:
 
 
 func get_test_array2d_01() -> Array2DString:
-	test_array2d_01 = Array2DString.new(Vector2i(1, 1))
-	test_array2d_01.construct_from_linear(test_linear01, Vector2i(3, 5))
+	test_array2d_01 = Array2DString.construct_from_linear(test_linear01, Vector2i(3, 5))
 	return test_array2d_01
 
 
 func get_test_array2d_02() -> Array2DString:
-	test_array2d_02 = Array2DString.new(Vector2i(1, 1))
-	test_array2d_02.construct_from_linear(test_linear02, Vector2i(3, 4))
+	test_array2d_02 = Array2DString.construct_from_linear(test_linear02, Vector2i(3, 4))
 	return test_array2d_02
 
 
 func test_construct_from_rows():
 	print("test_construct_from_rows\n")
-	var t_array: Array2DString = get_test_array2d_00()
-	t_array.construct_from_rows([test_row_00, test_row_01, test_row_02, test_row_03, ])
+	var t_array: Array2DString = Array2DString.construct_from_rows([test_row_00, test_row_01, test_row_02, test_row_03, ])
 	t_array.out()
 	print("\n________________")
 
 func test_construct_from_columns():
 	print("test_construct_from_columns\n")
-	var t_array: Array2DString = get_test_array2d_00()
-	t_array.construct_from_columns([test_row_00, test_row_01, test_row_02, test_row_03, ])
+	var t_array: Array2DString = Array2DString.construct_from_columns([test_row_00, test_row_01, test_row_02, test_row_03, ])
 	t_array.out()
 	print("\n________________")
 
